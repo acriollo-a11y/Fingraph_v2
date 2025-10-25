@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fingraph - Dashboard</title>
+    <link rel="stylesheet" href="estilos.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="logo">
+                <div class="logo-icon">F</div>
+                <span class="logo-text">Fingraph</span>
+            </div>
+
+            <nav class="nav-menu">
+                <div class="nav-item active" data-section="resumen">
+                    <span class="nav-icon">📊</span>
+                    <span>Resumen</span>
+                </div>
+                <div class="nav-item" data-section="ingresos">
+                    <span class="nav-icon">💰</span>
+                    <span>Ingresos</span>
+                </div>
+                <div class="nav-item" data-section="gastos">
+                    <span class="nav-icon">💸</span>
+                    <span>Gastos</span>
+                </div>
+                <div class="nav-item" data-section="tarjetas">
+                    <span class="nav-icon">💳</span>
+                    <span>Tarjetas</span>
+                </div>
+                <div class="nav-item" data-section="analisis">
+                    <span class="nav-icon">📈</span>
+                    <span>Análisis</span>
+                </div>
+                <div class="nav-item" data-section="academia">
+                    <span class="nav-icon">🎓</span>
+                    <span>Academia</span>
+                </div>
+                <div class="nav-item" data-section="configuracion">
+                    <span class="nav-icon">⚙️</span>
+                    <span>Configuración</span>
+                </div>
+            </nav>
+
+            <div class="user-section">
+                <div class="user-info">
+                    <div class="user-avatar">U</div>
+                    <div class="user-details">
+                        <span class="user-name" id="userName">Usuario</span>
+                        <span class="user-plan" id="userPlan">Plan Gratis</span>
+                    </div>
+                </div>
+                <button id="btnCerrarSesion" class="btn btn-secondary btn-small">Cerrar Sesión</button>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Sección Resumen -->
+            <section id="resumen" class="content-section active">
+                <div class="section-header">
+                    <h1>Resumen Financiero</h1>
+                    <div class="filtros">
+                        <select id="filtroFecha">
+                            <option value="30">Últimos 30 días</option>
+                            <option value="90">Últimos 3 meses</option>
+                            <option value="365">Último año</option>
+                        </select>
+                        <button id="btnExportar" class="btn btn-primary">Exportar Reporte</button>
+                    </div>
+                </div>
+
+                <div class="metricas-grid">
+                    <div class="metrica-card">
+                        <div class="metrica-icon">💰</div>
+                        <div class="metrica-info">
+                            <h3>Total Ingresos</h3>
+                            <span class="metrica-valor" id="totalIngresos">$0</span>
+                            <span class="metricalista -tendencia positiva">+0%</span>
+                        </div>
+                    </div>
+
+                    <div class="metrica-card">
+                        <div class="metrica-icon">💸</div>
+                        <div class="metrica-info">
+                            <h3>Total Gastos</h3>
+                            <span class="metrica-valor" id="totalGastos">$0</span>
+                            <span class="metrica-tendencia negativa">+0%</span>
+                        </div>
+                    </div>
+
+                    <div class="metrica-card">
+                        <div class="metrica-icon">⚖️</div>
+                        <div class="metrica-info">
+                            <h3>Balance</h3>
+                            <span class="metrica-valor" id="balance">$0</span>
+                            <span class="metrica-tendencia positiva">+0%</span>
+                        </div>
+                    </div>
+
+                    <div class="metrica-card">
+                        <div class="metrica-icon">🎯</div>
+                        <div class="metrica-info">
+                            <h3>Meta de Ahorro</h3>
+                            <span class="metrica-valor" id="metaAhorro">$1,000</span>
+                            <div class="progreso">
+                                <div class="progreso-bar">
+                                    <div class="progreso-fill" id="progresoMeta" style="width: 0%"></div>
+                                </div>
+                                <span class="progreso-texto" id="porcentajeMeta">0%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="graficos-grid">
+                    <div class="grafico-card">
+                        <h3>Distribución de Gastos</h3>
+                        <div id="graficoGastos" class="grafico-container">
+                            <canvas id="chartGastos"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="grafico-card">
+                        <h3>Tendencias Mensuales</h3>
+                        <div id="graficoTendencias" class="grafico-container">
+                            <canvas id="chartTendencias"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ultimas-transacciones">
+                    <h3>Últimas Transacciones</h3>
+                    <div id="listaTransacciones" class="transacciones-list">
+                        <!-- Las transacciones se cargarán dinámicamente -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Sección Ingresos -->
+            <section id="ingresos" class="content-section">
+                <div class="section-header">
+                    <h1>Gestión de Ingresos</h1>
+                    <button id="btnNuevoIngreso" class="btn btn-primary">Nuevo Ingreso</button>
+                </div>
+
+                <div class="form-container" id="formIngresoContainer" style="display: none;">
+                    <form id="formIngreso">
+                        <h3 id="formIngresoTitulo">Agregar Ingreso</h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="descripcionIngreso">Descripción</label>
+                                <input type="text" id="descripcionIngreso" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="montoIngreso">Monto</label>
+                                <input type="number" id="montoIngreso" step="0.01" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="fuenteIngreso">Fuente</label>
+                            <input type="text" id="fuenteIngreso" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="fechaIngreso">Fecha</label>
+                            <input type="date" id="fechaIngreso" required>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">Guardar</button>
+                            <button type="button" id="cancelarIngreso" class="btn btn-secondary">Cancelar</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="lista-container">
+                    <h3>Lista de Ingresos</h3>
+                    <div id="listaIngresos" class="items-list">
+                        <!-- Los ingresos se cargarán dinámicamente -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Sección Gastos -->
+            <section id="gastos" class="content-section">
+                <div class="section-header">
+                    <h1>Gestión de Gastos</h1>
+                    <button id="btnNuevoGasto" class="btn btn-primary">Nuevo Gasto</button>
+                </div>
+
+                <div class="form-container" id="formGastoContainer" style="display: none;">
+                    <form id="formGasto">
+                        <h3 id="formGastoTitulo">Agregar Gasto</h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="descripcionGasto">Descripción</label>
+                                <input type="text" id="descripcionGasto" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="montoGasto">Monto</label>
+                                <input type="number" id="montoGasto" step="0.01" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="categoriaGasto">Categoría</label>
+                            <select id="categoriaGasto" required>
+                                <option value="Alimentación">Alimentación</option>
+                                <option value="Transporte">Transporte</option>
+                                <option value="Vivienda">Vivienda</option>
+                                <option value="Entretenimiento">Entretenimiento</option>
+                                <option value="Salud">Salud</option>
+                                <option value="Educación">Educación</option>
+                                <option value="Otros">Otros</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="fechaGasto">Fecha</label>
+                            <input type="date" id="fechaGasto" required>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">Guardar</button>
+                            <button type="button" id="cancelarGasto" class="btn btn-secondary">Cancelar</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="lista-container">
+                    <h3>Lista de Gastos</h3>
+                    <div id="listaGastos" class="items-list">
+                        <!-- Los gastos se cargarán dinámicamente -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Sección Tarjetas -->
+            <section id="tarjetas" class="content-section">
+                <div class="section-header">
+                    <h1>Gestión de Tarjetas</h1>
+                    <button id="btnNuevaTarjeta" class="btn btn-primary">Nueva Tarjeta</button>
+                </div>
+
+                <div class="form-container" id="formTarjetaContainer" style="display: none;">
+                    <form id="formTarjeta">
+                        <h3>Agregar Tarjeta</h3>
+                        <div class="form-group">
+                            <label for="numeroTarjeta">Número de Tarjeta</label>
+                            <input type="text" id="numeroTarjeta" placeholder="1234 5678 9012 3456" maxlength="19"
+                                required>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="titularTarjeta">Titular</label>
+                                <input type="text" id="titularTarjeta" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="vencimientoTarjeta">Vencimiento</label>
+                                <input type="text" id="vencimientoTarjeta" placeholder="MM/AA" maxlength="5" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="cvvTarjeta">CVV</label>
+                                <input type="text" id="cvvTarjeta" maxlength="3" required>
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">Guardar</button>
+                            <button type="button" id="cancelarTarjeta" class="btn btn-secondary">Cancelar</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="tarjetas-grid" id="listaTarjetas">
+                    <!-- Las tarjetas se cargarán dinámicamente -->
+                </div>
+            </section>
+
+            <!-- Sección Análisis -->
+            <section id="analisis" class="content-section">
+                <div class="section-header">
+                    <h1>Análisis Financiero</h1>
+                    <div class="filtros">
+                        <button id="btnCalcularTendencias" class="btn btn-primary">Calcular Tendencias</button>
+                        <button id="btnCompararMeses" class="btn btn-secondary">Comparar Meses</button>
+                    </div>
+                </div>
+
+                <div class="analisis-grid">
+                    <div class="analisis-card">
+                        <h3>Tendencias de Gastos</h3>
+                        <div id="tendenciasInfo" class="analisis-content">
+                            <canvas id="chartTendenciasGastos"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="analisis-card">
+                        <h3>Comparativo Mensual</h3>
+                        <div id="comparativoInfo" class="analisis-content">
+                            <canvas id="chartComparativo"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="analisis-card">
+                        <h3>Recomendaciones</h3>
+                        <div class="analisis-content">
+                            <div class="consejo-item">
+                                <h4>Optimiza tus Gastos</h4>
+                                <p>Revisa la categoría de Alimentación donde podrías ahorrar hasta un 15%</p>
+                            </div>
+                            <div class="consejo-item">
+                                <h4>Incrementa tus Ahorros</h4>
+                                <p>Considera destinar el 20% de tus ingresos al ahorro mensual</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Sección Academia -->
+            <section id="academia" class="content-section">
+                <div class="section-header">
+                    <h1>Academia Financiera</h1>
+                    <button id="btnComprarPremium" class="btn btn-primary">Mejorar Plan</button>
+                </div>
+
+                <div class="academia-tabs">
+                    <div class="tab-headers">
+                        <div class="tab-header active" data-tab="cursos">Cursos</div>
+                        <div class="tab-header" data-tab="consejos">Consejos</div>
+                        <div class="tab-header" data-tab="herramientas">Herramientas</div>
+                        <div class="tab-header" data-tab="webinars">Webinars</div>
+                    </div>
+
+                    <div class="tab-content">
+                        <!-- Cursos -->
+                        <div id="cursos" class="tab-pane active">
+                            <div class="cursos-grid">
+                                <!-- Los cursos se cargarán dinámicamente -->
+                            </div>
+                        </div>
+
+                        <!-- Consejos -->
+                        <div id="consejos" class="tab-pane">
+                            <div class="consejos-list">
+                                <!-- Los consejos se cargarán dinámicamente -->
+                            </div>
+                        </div>
+
+                        <!-- Herramientas -->
+                        <div id="herramientas" class="tab-pane">
+                            <div class="herramientas-grid">
+                                <!-- Las herramientas se cargarán dinámicamente -->
+                            </div>
+                        </div>
+
+                        <!-- Webinars -->
+                        <div id="webinars" class="tab-pane">
+                            <div class="webinars-list">
+                                <!-- Los webinars se cargarán dinámicamente -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Sección Configuración -->
+            <section id="configuracion" class="content-section">
+                <div class="section-header">
+                    <h1>Configuración</h1>
+                </div>
+
+                <div class="configuracion-tabs">
+                    <div class="tab-headers">
+                        <div class="tab-header active" data-tab="perfil">Perfil</div>
+                        <div class="tab-header" data-tab="preferencias">Preferencias</div>
+                        <div class="tab-header" data-tab="seguridad">Seguridad</div>
+                        <div class="tab-header" data-tab="notificaciones">Notificaciones</div>
+                    </div>
+
+                    <div class="tab-content">
+                        <!-- Perfil -->
+                        <div id="perfil" class="tab-pane active">
+                            <form id="formPerfil">
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="nombrePerfil">Nombre</label>
+                                        <input type="text" id="nombrePerfil" value="Usuario Demo" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="telefonoPerfil">Teléfono</label>
+                                        <input type="tel" id="telefonoPerfil" value="+1 234 567 8900">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="correoPerfil">Correo Electrónico</label>
+                                    <input type="email" id="correoPerfil" value="demo@fingraph.com" required>
+                                </div>
+                                <div class="form-actions">
+                                    <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- Preferencias -->
+                        <div id="preferencias" class="tab-pane">
+                            <form id="formPreferencias">
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="monedaPreferencias">Moneda</label>
+                                        <select id="monedaPreferencias">
+                                            <option value="USD" selected>Dólar (USD)</option>
+                                            <option value="EUR">Euro (EUR)</option>
+                                            <option value="MXN">Peso Mexicano (MXN)</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="idiomaPreferencias">Idioma</label>
+                                        <select id="idiomaPreferencias">
+                                            <option value="es" selected>Español</option>
+                                            <option value="en">English</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="temaPreferencias">Tema</label>
+                                    <select id="temaPreferencias">
+                                        <option value="oscuro" selected>Oscuro</option>
+                                        <option value="claro">Claro</option>
+                                    </select>
+                                </div>
+                                <div class="form-actions">
+                                    <button type="submit" class="btn btn-primary">Guardar Preferencias</button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- Seguridad -->
+                        <div id="seguridad" class="tab-pane">
+                            <form id="formSeguridad">
+                                <div class="form-group">
+                                    <label for="contrasenaActual">Contraseña Actual</label>
+                                    <input type="password" id="contrasenaActual" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="nuevaContrasena">Nueva Contraseña</label>
+                                    <input type="password" id="nuevaContrasena" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="confirmarContrasena">Confirmar Nueva Contraseña</label>
+                                    <input type="password" id="confirmarContrasena" required>
+                                </div>
+                                <div class="form-options">
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" id="dosFactores">
+                                        <span class="checkmark"></span>
+                                        Autenticación en Dos Pasos (2FA)
+                                    </label>
+                                </div>
+                                <div class="form-actions">
+                                    <button type="submit" class="btn btn-primary">Actualizar Seguridad</button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- Notificaciones -->
+                        <div id="notificaciones" class="tab-pane">
+                            <form id="formNotificaciones">
+                                <div class="form-options">
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" id="notificacionesEmail" checked>
+                                        <span class="checkmark"></span>
+                                        Recibir notificaciones por correo
+                                    </label>
+                                </div>
+                                <div class="form-options">
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" id="notificacionesMeta" checked>
+                                        <span class="checkmark"></span>
+                                        Alertas de progreso de metas
+                                    </label>
+                                </div>
+                                <div class="form-options">
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" id="notificacionesGasto" checked>
+                                        <span class="checkmark"></span>
+                                        Alertas de gastos elevados
+                                    </label>
+                                </div>
+                                <div class="form-actions">
+                                    <button type="submit" class="btn btn-primary">Guardar Configuración</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- Modal de Pago -->
+    <div id="modalPago" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Mejorar tu Plan Fingraph</h2>
+            <p>Selecciona el plan que mejor se adapte a tus necesidades</p>
+
+            <div class="planes-container">
+                <!-- Los planes se cargarán dinámicamente con JavaScript -->
+            </div>
+
+            <div id="formPagoContainer" style="display: none;">
+                <!-- El formulario de pago se cargará aquí dinámicamente -->
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="../Controlador/ControladorDashboard.js"></script>
+ <script src="https://js.stripe.com/v3/"></script>
+
+    <script>
+        document.getElementById("btnComprarPremium").addEventListener("click", async () => {
+            try {
+                // ➡️ Paso 1: Llamada a tu endpoint de backend para crear la sesión de pago
+                const response = await fetch("http://localhost:3000/api/create-order", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                });
+
+                const data = await response.json();
+
+                if (data.url) {
+                    // 🔁 Paso 2: Redirige al checkout de Stripe
+                    window.location.href = data.url;
+                } else {
+                    // ⚠️ Manejo de error si el backend no devuelve la URL
+                    alert("No se pudo crear la sesión de pago. Revisa tu backend.");
+                }
+            } catch (error) {
+                // ❌ Manejo de errores de conexión o red
+                console.error("❌ Error al crear la sesión de pago:", error);
+                alert("Hubo un problema al conectar con Stripe o el servidor.");
+            }
+        });
+    </script>
+
+
+</body>
+
+</html>

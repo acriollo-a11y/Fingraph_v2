@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Debug Login</title>
+</head>
+<body>
+    <h1>Debug LocalStorage</h1>
+    <button onclick="crearUsuario()">Crear Usuario Demo</button>
+    <button onclick="verUsuario()">Ver Usuario</button>
+    <button onclick="limpiarTodo()">Limpiar Todo</button>
+    
+    <script src="../Modelo/Usuario.js"></script>
+    <script>
+        function crearUsuario() {
+            const usuario = new Usuario("demo@fingraph.com", "demo123", "Usuario Demo");
+            usuario.guardar();
+            console.log('Usuario creado:', usuario);
+            alert('Usuario demo creado!');
+        }
+        
+        function verUsuario() {
+            const usuario = Usuario.cargar();
+            console.log('Usuario en localStorage:', usuario);
+            alert(usuario ? `Usuario: ${usuario.correo}` : 'No hay usuario');
+        }
+        
+        function limpiarTodo() {
+            localStorage.clear();
+            console.log('LocalStorage limpiado');
+            alert('LocalStorage limpiado!');
+        }
+    </script>
+</body>
+</html>

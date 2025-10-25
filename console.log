@@ -1,0 +1,30 @@
+export const createOrder = async (req, res) => {
+  mercadopago.configure({
+    access_token: MERCADOPAGO_API_KEY,
+  });
+
+  try {
+    const result = await mercadopago.preferences.create({
+      items: [
+        {
+          title: "Plan Premium",
+          unit_price: 20000,
+          quantity: 1,
+          currency_id: "COP",
+        },
+      ],
+      back_urls: {
+        success: "http://localhost:3000/api/success",
+        failure: "http://localhost:3000/api/failure",
+        pending: "http://localhost:3000/api/pending",
+      },
+      auto_return: "approved",
+      notification_url: "https://ejemplo.com/webhook"
+    });
+
+    res.json(result.body);
+  } catch (error) {
+    console.error("❌ Error al crear orden:", error);
+    res.status(500).json({ message: "Error al crear la orden" });
+  }
+};
